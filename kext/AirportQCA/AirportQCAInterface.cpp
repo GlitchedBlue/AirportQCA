@@ -67,6 +67,19 @@ void AirportQCAInterface::free()
     super::free();
 }
 
+IOReturn AirportQCAInterface::setPowerState(unsigned long ordinal, IOService *whatDevice)
+{
+    // Tahoe attaches the Skywalk interface to the PCI power tree.
+    if (fDriver && ordinal == kQCAPowerStateOff) {
+        fDriver->handlePowerState(ordinal, this);
+    }
+    const IOReturn result = super::setPowerState(ordinal, whatDevice);
+    if (fDriver && ordinal == kQCAPowerStateOn) {
+        fDriver->handlePowerState(ordinal, this);
+    }
+    return result;
+}
+
 IOReturn AirportQCAInterface::setMacAddress(mloAddrArray &addresses)
 {
     return fDriver ? fDriver->setHardwareAddress(&addresses, sizeof(ether_addr)) : kIOReturnNotReady;

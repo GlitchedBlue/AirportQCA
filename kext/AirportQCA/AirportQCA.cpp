@@ -1404,12 +1404,20 @@ bool AirportQCA::initPCIPowerManagement(IOPCIDevice *pci)
     return true;
 }
 
-IOReturn AirportQCA::powerStateAction(OSObject *owner, void *ordinal, void *, void *, void *)
+IOReturn AirportQCA::powerStateAction(OSObject *owner, void *ordinal, void *source, void *, void *)
 {
     AirportQCA *self = OSDynamicCast(AirportQCA, owner);
     if (!self) return kIOReturnBadArgument;
-    const unsigned long state = static_cast<unsigned long>(reinterpret_cast<uintptr_t>(ordinal));
-    if (state == kQCAPowerStateOff) {
+    if (self->isInactive() || !self->fHardwareReady) return kIOReturnNotReady;
+
+    const bool sleeping = reinterpret_cast<uintptr_t>(ordinal) == kQCAPowerStateOff;
+    if (sleeping == self->fSleepState.suspended) return kIOReturnSuccess;
+
+    if (self->fPciNub) {
+        self->fPciNub->setProperty("QCAPowerEventSource",
+                                  source == self->fNetIf ? "skywalk-interface" : "controller");
+    }
+    if (sleeping) {
         self->sleepGated();
     } else {
         self->resumeGated();
@@ -1546,17 +1554,16 @@ void AirportQCA::resumeGated()
 IOReturn AirportQCA::setPowerState(unsigned long powerStateOrdinal, IOService *whatDevice)
 {
     (void)whatDevice;
-    qca_info("setPowerState: state = %lu", powerStateOrdinal);
-    if (isInactive() || !fHardwareReady || !fCommandGate) {
-        return IOPMAckImplied;
-    }
-    if (powerStateOrdinal != kQCAPowerStateOff && !fSleepState.suspended) {
-        /* Initial IOPM state-1 transition after boot requires no reset. */
-        return IOPMAckImplied;
-    }
-    fCommandGate->runAction(powerStateAction,
-                            reinterpret_cast<void *>(uintptr_t(powerStateOrdinal)));
+    handlePowerState(powerStateOrdinal, this);
     return IOPMAckImplied;
+}
+
+void AirportQCA::handlePowerState(unsigned long ordinal, IOService *source)
+{
+    if (ordinal >= kQCAPowerStateCount || isInactive() || !fHardwareReady || !fCommandGate) {
+        return;
+    }
+    fCommandGate->runAction(powerStateAction, reinterpret_cast<void *>(uintptr_t(ordinal)), source);
 }
 
 void AirportQCA::interfaceSetChannel(UInt32 channel)

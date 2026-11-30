@@ -49,6 +49,7 @@ public:
     bool init() APPLE_KEXT_OVERRIDE;
     bool initWithController(AirportQCA *driver);
     void free() APPLE_KEXT_OVERRIDE;
+    IOReturn setPowerState(unsigned long ordinal, IOService *whatDevice) APPLE_KEXT_OVERRIDE;
     void setDriver(AirportQCA *driver) { fDriver = driver; }
     IOReturn setMacAddress(struct mloAddrArray &addresses) APPLE_KEXT_OVERRIDE;
     IOReturn getHW_ADDR(apple80211_hw_mac_address *data) APPLE_KEXT_OVERRIDE;

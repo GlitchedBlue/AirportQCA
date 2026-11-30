@@ -413,7 +413,7 @@ bool QCAWMI::init()
 {
     qca_info("Initializing WMI-TLV control plane");
 #if QCA_NATIVE_JOIN_TEST
-    fPci->setDiagStr("QCAJoinBuild", "tahoe-native-mlme-v17");
+    fPci->setDiagStr("QCAJoinBuild", "tahoe-native-mlme-v18");
     fPci->setDiagProp("QCAWmiTxPauseCount", 0);
     fPci->setDiagProp("QCAWmiTxPauseStops", 0);
     fPci->setDiagProp("QCAWmiTxPauseWakes", 0);

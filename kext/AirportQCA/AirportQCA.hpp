@@ -172,13 +172,15 @@ public:
     AirportQCAInterface *getSkywalkInterface() const { return fNetIf; }
 
 private:
+    friend class AirportQCAInterface;
     static IOReturn scanAction(OSObject *owner, void *channels, void *abort, void *, void *);
 #if QCA_NATIVE_JOIN_TEST
     static IOReturn stationJoinAction(OSObject *owner, void *request, void *channel, void *, void *);
 #endif
     bool createMediumTables(const IONetworkMedium **primary);
     bool initPCIPowerManagement(IOPCIDevice *pci);
-    static IOReturn powerStateAction(OSObject *owner, void *ordinal, void *, void *, void *);
+    void handlePowerState(unsigned long ordinal, IOService *source);
+    static IOReturn powerStateAction(OSObject *owner, void *ordinal, void *source, void *, void *);
     void sleepGated();
     void resumeGated();
 #ifdef IO80211FAMILY_V2
