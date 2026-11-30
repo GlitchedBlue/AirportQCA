@@ -172,18 +172,9 @@ When the macOS RSN Supplicant completes the 4-way handshake, macOS passes the ke
 
 ---
 
-## 7. Power Management & Coexistence
+## 7. Power Management
 
 ### 7.1 Power Save Modes
 - **Active Mode (`WMI_STA_PWRSAVE_MODE_DISABLED`)**: Full power, radio remains active.
 - **802.11 Power Save (`WMI_STA_PWRSAVE_MODE_ENABLED`)**: Radio enters sleep between beacons; wakes up to check TIM / DTIM bitmaps in AP beacons.
 - **Deep Sleep / WOW (Wake-on-WLAN)**: Low-power state during system sleep, supported via `WMI_WOW_ENABLE_CMDID`.
-
-### 7.2 Wi-Fi / Bluetooth Hardware Coexistence
-Because Wi-Fi and Bluetooth share the 2.4 GHz ISM radio spectrum and frequently share a single physical antenna (via an RF diplexer/switch inside the module), coexistence management is critical:
-- The QCA9377 firmware runs an internal hardware coexistence arbiter (`WMI_SERVICE_COEX_GPIO`).
-- Priority is granted dynamically:
-  - High Priority: Bluetooth eSCO voice packets and inquiry/page scans.
-  - Medium Priority: Wi-Fi beacon reception and 802.11 management frames.
-  - Low Priority: Background Wi-Fi TCP/UDP data traffic.
-- The host driver enables coexistence via `WMI_PDEV_SET_PARAM_CMDID` (`WMI_PDEV_PARAM_BTCOEX_ENABLE`), ensuring simultaneous Wi-Fi connectivity and Bluetooth audio streaming without packet collision or stutter.

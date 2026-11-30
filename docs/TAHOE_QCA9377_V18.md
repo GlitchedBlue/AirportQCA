@@ -16,7 +16,7 @@ AirportQCA v18 restored Wi-Fi scanning and reconnection after system sleep on th
 | Network path | Wi-Fi `en1` carried the default route on this host. Interface numbering can vary. |
 | Wi-Fi executable UUID | `A169D144-E137-3E73-A642-00630E1D6696` |
 | Build tools | Xcode 26.5 (`17F42`), macOS 26.5 SDK |
-| Other runtime observations | SIP enabled. The existing `QCABluetoothFirmware.kext` was loaded alongside AirportQCA. |
+| Other runtime observations | SIP enabled. |
 
 ## Contribution
 
@@ -36,7 +36,7 @@ AirportQCA v18 restored Wi-Fi scanning and reconnection after system sleep on th
 | Build reproduction | The rebuilt bundle matched the hardware-tested v18 bundle byte for byte. Executable SHA-256 `219e433e652445b44b97894b7b8a3890a849a775120b043d282773c283d5e9b8`. The live kext UUID matched. |
 | Software checks | All four host tests and the OpenCore kext ABI validation passed on the target Tahoe build. |
 
-The 2.4 GHz result covers discovery. The live association snapshot covers 5 GHz. Separate throughput measurements per band, other QCA9377 subsystem IDs, and other macOS builds remain unverified for this contribution. WPA3/SAE and enterprise authentication are outside the tested configuration. This Wi-Fi build exposes no `awdl0` and does not implement AirDrop or AWDL. The contribution leaves the Bluetooth driver sources unchanged.
+The 2.4 GHz result covers discovery. The live association snapshot covers 5 GHz. Separate throughput measurements per band, other QCA9377 subsystem IDs, and other macOS builds remain unverified for this contribution. WPA3/SAE and enterprise authentication are outside the tested configuration. This Wi-Fi build exposes no `awdl0` and does not implement AirDrop or AWDL.
 
 ## Build and verify
 
@@ -46,8 +46,7 @@ Use Xcode or Command Line Tools with a macOS SDK containing the Kernel.framework
 sw_vers
 xcodebuild -version
 xcrun --show-sdk-path
-make -C kext -j4 BUILD_DIR=../build/contribution-v18 QCA_SCAN_TEST=ath10k-join airport
-plutil -lint build/contribution-v18/AirportQCA.kext/Contents/Info.plist
+make -C kext -j4 BUILD_DIR=../build/contribution-v18 QCA_SCAN_TEST=ath10k-join all
 dwarfdump --uuid build/contribution-v18/AirportQCA.kext/Contents/MacOS/AirportQCA
 shasum -a 256 build/contribution-v18/AirportQCA.kext/Contents/MacOS/AirportQCA
 PYTHONDONTWRITEBYTECODE=1 python3 tools/kextabi/validate.py \
@@ -79,7 +78,7 @@ Run the four host tests from the same checkout.
 4. Let the machine enter system sleep and repeat wake, scan, and reconnection at least twice. Capture the following diagnostics after each wake and before rebooting if a test fails. Check for a successful wake stage, the sleep and wake counters increasing together, and a connected station through the Wi-Fi route.
 
 ```sh
-kmutil showloaded | grep -E 'AirportQCA|QCABluetoothFirmware'
+kmutil showloaded | grep AirportQCA
 ioreg -l -w0 | grep -E '"QCA(JoinBuild|JoinState|JoinHandshakeOutcome|PowerEventSource|SleepCount|WakeCount|WakeStage|ScanCmdRet)"'
 route -n get default | grep 'interface:'
 ```
