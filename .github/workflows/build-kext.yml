@@ -1,0 +1,28 @@
+name: Build AirportQCA Kext
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - qca9377-wifi
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check Xcode and SDK
+        run: |
+          xcodebuild -version
+          xcrun --show-sdk-path
+
+      - name: Build AirportQCA.kext
+        run: make -C kext -j4 QCA_SCAN_TEST=ath10k-join
+
+      - name: Upload built kext artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AirportQCA-kext
+          path: build/AirportQCA.kext
